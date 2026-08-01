@@ -1,11 +1,19 @@
 import asyncio
-import os
 import sys
+
+if sys.version_info >= (3, 10):
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        asyncio.set_event_loop(asyncio.new_event_loop())
+
+import os
 import time
 from datetime import datetime, timezone, timedelta
 from pyrogram import Client
 from pyrogram.errors import FloodWait
 
+# ===== НАСТРОЙКИ =====
 API_ID = 37635168
 API_HASH = "47e36b7f99b31f55be222b4200ea94ca"
 SESSION_NAME = "time_bot"
@@ -14,6 +22,7 @@ TIMEZONE_OFFSET = 5
 TIME_FORMAT = "{%H:%M}"
 PREFIX = ""
 UPDATE_INTERVAL = 10
+# =================================
 
 def get_current_time():
     now = datetime.now(timezone.utc)
