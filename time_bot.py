@@ -12,6 +12,7 @@ import time
 from datetime import datetime, timezone, timedelta
 from pyrogram import Client
 from pyrogram.errors import FloodWait
+from aiohttp import web
 
 # ===== НАСТРОЙКИ =====
 API_ID = 37635168
@@ -23,6 +24,20 @@ TIME_FORMAT = "{%H:%M}"
 PREFIX = ""
 UPDATE_INTERVAL = 10
 # =================================
+
+async def health_check(request):
+    return web.Response(text="OK")
+
+async def start_web():
+    app = web.Application()
+    app.router.add_get('/', health_check)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, '0.0.0.0', 10000)
+    await site.start()
+    print("✅ Веб-сервер запущен на порту 10000")
+    while True:
+        await asyncio.sleep(3600)
 
 def get_current_time():
     now = datetime.now(timezone.utc)
@@ -50,6 +65,9 @@ async def main():
         print(f"📝 Имя: {get_current_time().strftime(TIME_FORMAT)}")
         print(f"📝 Фамилия: {MY_USERNAME} (не меняется)")
         print(f"⏱️ Обновление каждые {UPDATE_INTERVAL} сек.")
+        
+        asyncio.create_task(start_web())
+        
         while True:
             await update_name(app)
             await asyncio.sleep(UPDATE_INTERVAL)
